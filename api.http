@@ -1,0 +1,239 @@
+### Coleção REST Client (VS Code) — Trabalho #3: Segurança na API Loja de Discos de Vinil
+### Instale a extensão "REST Client" (humao.rest-client) no VS Code e clique em "Send Request" acima de cada bloco.
+
+@baseUrl = http://localhost:3000
+
+### ============================================================================
+### 1. USUÁRIOS — Listagem e Cadastro (bcrypt + Zod senha forte + e-mail único)
+### ============================================================================
+
+### 1.1 Listar usuários (sem expor o campo senha)
+GET {{baseUrl}}/usuarios
+
+### 1.2 Erro 400 — Cadastro com senha fraca (Zod mostra todas as regras que falharam)
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Aluno Teste",
+  "email": "aluno@lojavinil.com",
+  "senha": "abc"
+}
+
+### 1.3 Cadastro válido (201) — senha criptografada com bcrypt e nível padrão 1
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{
+  "nome": "João Apresentação",
+  "email": "joao.demo@lojavinil.com",
+  "senha": "Vinil@2026"
+}
+
+### 1.4 Erro 409 — Impedir 2 usuários com o mesmo e-mail
+POST {{baseUrl}}/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Outro João",
+  "email": "joao.demo@lojavinil.com",
+  "senha": "Vinil@2026"
+}
+
+### ============================================================================
+### 2. LOGIN JWT + ÚLTIMO ACESSO (Recurso Extra #4)
+### ============================================================================
+
+### 2.1 Primeiro login do usuário cadastrado ("Este é o seu primeiro acesso")
+# @name loginUsuario
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "joao.demo@lojavinil.com",
+  "senha": "Vinil@2026"
+}
+
+### 2.2 Segundo login ("Seu último acesso foi em ...")
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "joao.demo@lojavinil.com",
+  "senha": "Vinil@2026"
+}
+
+### 2.3 Login do Administrador (nível 3, do seed)
+# @name loginAdmin
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "admin@lojavinil.com",
+  "senha": "Admin@123"
+}
+
+### ============================================================================
+### 3. MIDDLEWARE JWT E NÍVEIS DE ACESSO (Recurso Extra #2)
+### ============================================================================
+
+@tokenUsuario = {{loginUsuario.response.body.token}}
+@tokenAdmin = {{loginAdmin.response.body.token}}
+
+### 3.1 Erro 401 — Tentar cadastrar disco SEM token
+POST {{baseUrl}}/discos
+Content-Type: application/json
+
+{
+  "titulo": "Dummy Disco",
+  "artista": "Sem Token",
+  "ano": 2020,
+  "preco": 150.00,
+  "estoque": 2,
+  "generoId": 1
+}
+
+### 3.2 Erro 401 — Token inválido ou adulterado
+POST {{baseUrl}}/discos
+Authorization: Bearer token.invalido.123
+Content-Type: application/json
+
+{
+  "titulo": "Dummy Disco",
+  "artista": "Token Falso",
+  "ano": 2020,
+  "preco": 150.00,
+  "estoque": 2,
+  "generoId": 1
+}
+
+### 3.3 Sucesso 201 — Cadastrar disco COM token (nível 1), vinculando usuarioId
+# @name criaDisco
+POST {{baseUrl}}/discos
+Authorization: Bearer {{tokenUsuario}}
+Content-Type: application/json
+
+{
+  "titulo": "Blue Train",
+  "artista": "John Coltrane",
+  "ano": 1957,
+  "preco": 249.90,
+  "estoque": 3,
+  "generoId": 5
+}
+
+### 3.4 Listar discos (público — mostra o usuário que cadastrou)
+@discoCriadoId = {{criaDisco.response.body.id}}
+GET {{baseUrl}}/discos/{{discoCriadoId}}
+
+### 3.5 Erro 403 — Tentar excluir disco com usuário nível 1 (só nível 3 pode)
+DELETE {{baseUrl}}/discos/{{discoCriadoId}}
+Authorization: Bearer {{tokenUsuario}}
+
+### 3.6 Sucesso 200 — Excluir disco com usuário nível 3 (Admin)
+DELETE {{baseUrl}}/discos/{{discoCriadoId}}
+Authorization: Bearer {{tokenAdmin}}
+
+### ============================================================================
+### 4. BLOQUEIO APÓS 3 TENTATIVAS INVÁLIDAS E DESBLOQUEIO (Recurso Extra #3)
+### ============================================================================
+
+### 4.1 Tentativa errada 1/3 (401 — Restam 2 tentativas)
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "operador@lojavinil.com",
+  "senha": "SenhaErrada@1"
+}
+
+### 4.2 Tentativa errada 2/3 (401 — Restam 1 tentativa)
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "operador@lojavinil.com",
+  "senha": "SenhaErrada@2"
+}
+
+### 4.3 Tentativa errada 3/3 (403 — Usuário bloqueado!)
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "operador@lojavinil.com",
+  "senha": "SenhaErrada@3"
+}
+
+### 4.4 Mesmo com a senha CORRETA, usuário bloqueado recebe 403
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "operador@lojavinil.com",
+  "senha": "Operador@123"
+}
+
+### 4.5 Admin (nível 3) desbloqueia o operador (id = 2 no seed)
+PATCH {{baseUrl}}/usuarios/2/desbloquear
+Authorization: Bearer {{tokenAdmin}}
+
+### 4.6 Após desbloqueio, login com senha correta volta a funcionar (200)
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "operador@lojavinil.com",
+  "senha": "Operador@123"
+}
+
+### ============================================================================
+### 5. RECUPERAÇÃO DE SENHA (E-mail com código + Redefinição)
+### ============================================================================
+
+### 5.1 Solicitar código de recuperação (envia e-mail via SMTP do .env)
+POST {{baseUrl}}/recuperacao/solicitar
+Content-Type: application/json
+
+{
+  "email": "joao.demo@lojavinil.com"
+}
+
+### 5.2 Erro 400 — Tentar redefinir com código errado
+POST {{baseUrl}}/recuperacao/redefinir
+Content-Type: application/json
+
+{
+  "email": "joao.demo@lojavinil.com",
+  "codigo": "000000",
+  "novaSenha": "NovaSenha@2026"
+}
+
+### 5.3 Redefinir senha com o código recebido no e-mail (troque "123456" pelo código recebido)
+POST {{baseUrl}}/recuperacao/redefinir
+Content-Type: application/json
+
+{
+  "email": "joao.demo@lojavinil.com",
+  "codigo": "123456",
+  "novaSenha": "NovaSenha@2026"
+}
+
+### ============================================================================
+### 6. LOGS DE AUDITORIA (Ações e tentativas registradas no banco)
+### ============================================================================
+
+### 6.1 Erro 401 — Logs sem token
+GET {{baseUrl}}/logs
+
+### 6.2 Erro 403 — Logs com usuário nível 1
+GET {{baseUrl}}/logs
+Authorization: Bearer {{tokenUsuario}}
+
+### 6.3 Sucesso 200 — Listar todos os logs (nível 3)
+GET {{baseUrl}}/logs
+Authorization: Bearer {{tokenAdmin}}
+
+### 6.4 Filtrar logs por ação (ex.: LOGIN_FALHO, BLOQUEIO, ALTERACAO_SENHA)
+GET {{baseUrl}}/logs?acao=LOGIN_FALHO
+Authorization: Bearer {{tokenAdmin}}

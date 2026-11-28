@@ -1,0 +1,21 @@
+meta {
+  name: 09. Excluir disco nível 1 (403)
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/discos/1
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenUsuario}}
+}
+
+tests {
+  test("status 403 nível insuficiente", function () {
+    expect(res.status).to.equal(403);
+  });
+}

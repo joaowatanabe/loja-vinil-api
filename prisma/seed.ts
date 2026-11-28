@@ -1,8 +1,10 @@
 import { prisma } from "../lib/prisma"
+import bcrypt from "bcrypt"
 
 // Os primeiros registros de cada tabela mantêm a ordem (e portanto os ids) usada
 // pelos testes e pelo roteiro do Bruno: gênero 1 = House, disco 3 = Singularity
 // com estoque 1, disco 4 = Migration, cliente 1 = ana@email.com, cliente 2 = bruno@email.com.
+// Usuários de exemplo: id 1 = admin@lojavinil.com (nível 3), id 2 = operador@lojavinil.com (nível 1).
 
 const generos = [
   "House", "Eletrônica", "Rock", "MPB",
@@ -97,10 +99,30 @@ const vendas: [string, string, number, number, string][] = [
 
 async function main() {
   // limpa na ordem inversa das chaves estrangeiras
+  await prisma.log.deleteMany()
   await prisma.venda.deleteMany()
   await prisma.disco.deleteMany()
   await prisma.genero.deleteMany()
   await prisma.cliente.deleteMany()
+  await prisma.usuario.deleteMany()
+
+  const admin = await prisma.usuario.create({
+    data: {
+      nome: "Administrador",
+      email: "admin@lojavinil.com",
+      senha: await bcrypt.hash("Admin@123", 10),
+      nivel: 3,
+    },
+  })
+
+  await prisma.usuario.create({
+    data: {
+      nome: "Operador Loja",
+      email: "operador@lojavinil.com",
+      senha: await bcrypt.hash("Operador@123", 10),
+      nivel: 1,
+    },
+  })
 
   // create em sequência para garantir a ordem dos ids
   const generoId: Record<string, number> = {}
@@ -111,7 +133,15 @@ async function main() {
   const discoId: Record<string, number> = {}
   for (const [titulo, artista, ano, preco, estoque, genero] of discos) {
     const d = await prisma.disco.create({
-      data: { titulo, artista, ano, preco, estoque, generoId: generoId[genero] }
+      data: {
+        titulo,
+        artista,
+        ano,
+        preco,
+        estoque,
+        generoId: generoId[genero],
+        usuarioId: admin.id,
+      },
     })
     discoId[titulo] = d.id
   }
@@ -144,7 +174,7 @@ async function main() {
   }
 
   console.log(
-    `Seed concluído: ${generos.length} gêneros, ${discos.length} discos, ` +
+    `Seed concluído: 2 usuários, ${generos.length} gêneros, ${discos.length} discos, ` +
     `${clientes.length} clientes, ${vendas.length} vendas`
   )
 }

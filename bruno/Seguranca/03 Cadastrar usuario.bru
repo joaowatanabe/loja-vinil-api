@@ -1,0 +1,37 @@
+meta {
+  name: 03. Cadastrar usuário
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/usuarios
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Usuário Bruno {{sufixo}}",
+    "email": "bruno.{{sufixo}}@lojavinil.com",
+    "senha": "Vinil@2026"
+  }
+}
+
+script:pre-request {
+  const sufixo = Date.now().toString().slice(-6);
+  bru.setVar("sufixo", sufixo);
+  bru.setVar("demoEmail", `bruno.${sufixo}@lojavinil.com`);
+}
+
+script:post-response {
+  bru.setVar("demoUsuarioId", res.body.id);
+}
+
+tests {
+  test("status 201 e nível 1 sem expor senha", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.nivel).to.equal(1);
+    expect(res.body.senha).to.equal(undefined);
+  });
+}

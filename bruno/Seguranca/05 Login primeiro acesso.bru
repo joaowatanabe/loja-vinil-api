@@ -1,0 +1,33 @@
+meta {
+  name: 05. Login primeiro acesso (JWT)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "senha": "Vinil@2026"
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.token) {
+    bru.setEnvVar("tokenUsuario", res.body.token);
+    bru.setVar("tokenUsuario", res.body.token);
+  }
+}
+
+tests {
+  test("status 200 com token e primeiro acesso", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.token).to.be.a("string");
+    expect(res.body.mensagem).to.include("primeiro acesso");
+  });
+}

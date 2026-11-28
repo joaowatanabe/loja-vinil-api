@@ -4,11 +4,25 @@ import swaggerAutogen from "swagger-autogen"
 const doc = {
   info: {
     title: "API da Loja de Discos de Vinil",
-    description: "Gêneros, discos, clientes e vendas (inclusão e exclusão de venda com transação) + e-mail com histórico de compras",
-    version: "1.0.0",
+    description:
+      "Gêneros, discos, clientes, vendas com transação, autenticação JWT, níveis de acesso, recuperação de senha e logs de auditoria",
+    version: "2.0.0",
   },
   servers: [{ url: "http://localhost:3000" }],
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT",
+      },
+    },
+  },
   tags: [
+    { name: "Usuários" },
+    { name: "Autenticação" },
+    { name: "Recuperação de Senha" },
+    { name: "Logs" },
     { name: "Gêneros" },
     { name: "Discos" },
     { name: "Clientes" },

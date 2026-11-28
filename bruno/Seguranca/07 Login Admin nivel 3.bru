@@ -1,0 +1,33 @@
+meta {
+  name: 07. Login Admin (nível 3)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "admin@lojavinil.com",
+    "senha": "Admin@123"
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.token) {
+    bru.setEnvVar("token", res.body.token);
+    bru.setVar("token", res.body.token);
+  }
+}
+
+tests {
+  test("status 200 e token de nível 3 salvo no environment", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.nivel).to.equal(3);
+    expect(res.body.token).to.be.a("string");
+  });
+}
