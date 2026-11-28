@@ -4,7 +4,25 @@ API REST para gerenciar uma loja de discos de vinil: **gêneros**, **discos**, *
 
 Trabalho #2 de *Desenvolvimento de Serviços e APIs* — SENAC, ADS, 3º semestre. Prof. Edécio Fernando Iepsen. Trabalho individual, apresentado em 23/10/2026.
 
-**Stack:** Node.js + TypeScript (tsx) · Express 5 · Prisma 7 (gerador `prisma-client`, adapter MariaDB) · MySQL 8 · Zod 4 · Nodemailer + Mailtrap (sandbox) · swagger-autogen + swagger-ui-express · testes manuais no Bruno e 33 testes automatizados com `node:test`.
+**Stack:** Node.js + TypeScript (tsx) · Express 5 · Prisma 7 (gerador `prisma-client`, adapter MariaDB) · MySQL 8 · Zod 4 · bcrypt + JWT (`jsonwebtoken`) · Nodemailer (SMTP configurável por `.env`: Mailtrap ou Ethereal) · swagger-autogen + swagger-ui-express · REST Client (`api.http`) e 41 testes automatizados com `node:test`.
+
+---
+
+## 0. Trabalho #3 — Recursos de Segurança e Documentação de Apresentação
+
+- [x] **Model `Usuario` + vínculo com `Disco`** — usuário que cadastrou o disco registrado via token JWT (`req.usuarioId`).
+- [x] **Cadastro e listagem de usuários (`/usuarios`)** — senha com `bcrypt`, e-mail único (`409`), validação de senha forte com Zod (mín. 8, minúscula, maiúscula, número, símbolo).
+- [x] **Login JWT (`POST /login`) e Middlewares** — `verificaToken` e `verificaNivel(3)` aplicados em `POST/PUT/DELETE /discos`, `PATCH /usuarios/:id/desbloquear` e `GET /logs`.
+- [x] **Recuperação de senha (`/recuperacao/solicitar` e `/recuperacao/redefinir`)** — código de 6 dígitos com expiração de 15 min enviado via Nodemailer (SMTP configurável no `.env`).
+- [x] **Model `Log` e rota `GET /logs`** — audita cadastros, logins (ok/falho/bloqueado), bloqueios, desbloqueios, exclusões e alterações de senha.
+- [x] **3 Recursos Extras:** níveis de acesso (`nivel: 3` para excluir discos), bloqueio após 3 erros de login (com rota de desbloqueio) e mensagem de boas-vindas com data/hora do último acesso.
+
+Materiais de estudo e apresentação em `docs/` e `api.http`:
+- [`docs/GUIA-SEGURANCA.md`](docs/GUIA-SEGURANCA.md) — explicação por requisito, ameaça evitada e `arquivo:linha`.
+- [`docs/ROTEIRO-APRESENTACAO.md`](docs/ROTEIRO-APRESENTACAO.md) — roteiro de 5–10 min para apresentação.
+- [`docs/PERGUNTAS-PROVAVEIS.md`](docs/PERGUNTAS-PROVAVEIS.md) — perguntas comuns e respostas curtas.
+- [`docs/evidencias.md`](docs/evidencias.md) — saídas reais dos 41 testes e das rotas testadas.
+- [`api.http`](api.http) — requisições prontas para o REST Client do VS Code (sucessos e erros).
 
 ---
 
@@ -190,7 +208,7 @@ Regras de negócio dentro de transações usam a classe `ErroApi(status, mensage
 npm install
 ```
 
-**2. Crie o arquivo `.env`** na raiz (nunca versionar) — apenas exemplo com valores fictícios:
+**2. Crie o arquivo `.env`** na raiz a partir de [`.env.example`](.env.example) (nunca versionar):
 
 ```env
 DATABASE_URL="mysql://usuario:senha@localhost:3306/loja_vinil"
@@ -200,9 +218,17 @@ DATABASE_NAME="loja_vinil"
 DATABASE_HOST="localhost"
 DATABASE_PORT=3306
 
-# Credenciais SMTP do Mailtrap (sandbox)
-SMTP_USER="seu_usuario_mailtrap"
-SMTP_PASS="sua_senha_mailtrap"
+# Chave secreta usada para assinar/verificar tokens JWT
+JWT_KEY="troque-por-uma-chave-secreta-forte-e-aleatoria"
+
+# Credenciais SMTP (Mailtrap sandbox ou Ethereal)
+SMTP_HOST="sandbox.smtp.mailtrap.io"
+SMTP_PORT=587
+SMTP_SECURE="false"
+SMTP_USER="seu_usuario_smtp"
+SMTP_PASS="sua_senha_smtp"
+SMTP_FROM="Loja de Discos de Vinil <loja@vinil.com>"
+SMTP_AUTO_ETHEREAL="false"
 ```
 
 > `DATABASE_URL` é usada pelo Prisma CLI (migrations/seed); as demais variáveis são usadas pelo adapter MariaDB em `lib/prisma.ts`.
