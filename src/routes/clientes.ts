@@ -1,8 +1,8 @@
 import { prisma } from "../../lib/prisma"
-import { ErroApi, errosZod, idValido, trataErro } from "../../lib/erros"
+import { enviarEmail } from "../../lib/email"
+import { errosZod, idValido, trataErro } from "../../lib/erros"
 import { Router } from "express"
 import { z } from "zod"
-import nodemailer from "nodemailer"
 
 const router = Router()
 
@@ -179,16 +179,6 @@ function gerarTabelaHTML(cliente: ClienteComVendas) {
   `
 }
 
-const transporter = nodemailer.createTransport({
-  host: "sandbox.smtp.mailtrap.io",
-  port: 587,
-  secure: false,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS
-  },
-})
-
 router.get("/email/:id", async (req, res) => {
   // #swagger.tags = ['Clientes']
   // #swagger.summary = 'Envia ao cliente, por e-mail, o histórico das compras dele'
@@ -207,17 +197,18 @@ router.get("/email/:id", async (req, res) => {
 
     // Falha do servidor SMTP não é erro da API: devolve 502 (Bad Gateway) com o motivo.
     // Ex.: o sandbox grátis do Mailtrap recusa mais de 1 e-mail por segundo (550 Too many emails per second)
-    const info = await transporter.sendMail({
-      from: "Loja de Discos de Vinil <loja@vinil.com>",
+    const info = await enviarEmail({
       to: cliente.email,
       subject: "Seu histórico de compras - Loja de Discos de Vinil",
       text: `Olá, ${cliente.nome}! Você tem ${cliente.vendas.length} compra(s) registrada(s).`,
       html: gerarTabelaHTML(cliente),
-    }).catch((erro: { response?: string, message: string }) => {
-      throw new ErroApi(502, `Falha ao enviar o e-mail: ${erro.response ?? erro.message}`)
     })
 
-    res.status(200).json({ mensagem: `E-mail enviado para ${cliente.email}`, id: info.messageId })
+    res.status(200).json({
+      mensagem: `E-mail enviado para ${cliente.email}`,
+      id: info.messageId,
+      ...(info.previewUrl ? { previewUrl: info.previewUrl } : {}),
+    })
   } catch (error) {
     trataErro(res, error)
   }
