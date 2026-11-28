@@ -1,5 +1,7 @@
 import { prisma } from "../../lib/prisma"
 import { errosZod, idValido, trataErro } from "../../lib/erros"
+import { registrarLog } from "../../lib/logs"
+import { verificaNivel, verificaToken } from "../middlewares/autenticacao"
 import { Router } from "express"
 import { z } from "zod"
 
@@ -24,7 +26,10 @@ router.get("/", async (req, res) => {
   // #swagger.tags = ['Discos']
   try {
     const discos = await prisma.disco.findMany({
-      include: { genero: true },
+      include: {
+        genero: true,
+        usuario: { select: { id: true, nome: true } },
+      },
       orderBy: { artista: "asc" }
     })
     res.status(200).json(discos)
@@ -35,7 +40,7 @@ router.get("/", async (req, res) => {
 
 router.get("/:id", async (req, res) => {
   // #swagger.tags = ['Discos']
-  const id = idValido(req.params.id)
+  const id = idValido(req.params.id as string)
   if (!id) {
     res.status(400).json({ erro: "Código inválido" })
     return
@@ -44,7 +49,10 @@ router.get("/:id", async (req, res) => {
   try {
     const disco = await prisma.disco.findUnique({
       where: { id },
-      include: { genero: true }
+      include: {
+        genero: true,
+        usuario: { select: { id: true, nome: true } },
+      }
     })
     if (!disco) {
       res.status(404).json({ erro: "Disco não cadastrado" })
@@ -56,8 +64,9 @@ router.get("/:id", async (req, res) => {
   }
 })
 
-router.post("/", async (req, res) => {
+router.post("/", verificaToken, async (req, res) => {
   // #swagger.tags = ['Discos']
+  // #swagger.security = [{ "bearerAuth": [] }]
   const valida = discoSchema.safeParse(req.body)
   if (!valida.success) {
     res.status(400).json({ erros: errosZod(valida.error) })
@@ -65,16 +74,28 @@ router.post("/", async (req, res) => {
   }
 
   try {
-    const disco = await prisma.disco.create({ data: valida.data })
+    const disco = await prisma.disco.create({
+      data: {
+        ...valida.data,
+        usuarioId: req.usuarioId!,
+      },
+    })
+    await registrarLog(
+      "CADASTRO_DISCO",
+      `Disco "${disco.titulo}" cadastrado`,
+      req.usuarioId,
+      `discoId=${disco.id}`
+    )
     res.status(201).json(disco)
   } catch (error) {
     trataErro(res, error)      // 409 se o generoId não existir
   }
 })
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", verificaToken, async (req, res) => {
   // #swagger.tags = ['Discos']
-  const id = idValido(req.params.id)
+  // #swagger.security = [{ "bearerAuth": [] }]
+  const id = idValido(req.params.id as string)
   if (!id) {
     res.status(400).json({ erro: "Código inválido" })
     return
@@ -88,15 +109,22 @@ router.put("/:id", async (req, res) => {
 
   try {
     const disco = await prisma.disco.update({ where: { id }, data: valida.data })
+    await registrarLog(
+      "EDICAO_DISCO",
+      `Disco "${disco.titulo}" atualizado`,
+      req.usuarioId,
+      `discoId=${disco.id}`
+    )
     res.status(200).json(disco)
   } catch (error) {
     trataErro(res, error)
   }
 })
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", verificaToken, verificaNivel(3), async (req, res) => {
   // #swagger.tags = ['Discos']
-  const id = idValido(req.params.id)
+  // #swagger.security = [{ "bearerAuth": [] }]
+  const id = idValido(req.params.id as string)
   if (!id) {
     res.status(400).json({ erro: "Código inválido" })
     return
@@ -104,6 +132,12 @@ router.delete("/:id", async (req, res) => {
 
   try {
     const disco = await prisma.disco.delete({ where: { id } })
+    await registrarLog(
+      "EXCLUSAO_DISCO",
+      `Disco "${disco.titulo}" excluído`,
+      req.usuarioId,
+      `discoId=${disco.id}`
+    )
     res.status(200).json(disco)
   } catch (error) {
     trataErro(res, error)      // 409 se o disco já tiver vendas
