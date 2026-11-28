@@ -1,0 +1,28 @@
+meta {
+  name: 08. Incluir disco sem token (401)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/discos
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "titulo": "Sem Autorização",
+    "artista": "Teste 401",
+    "ano": 2020,
+    "preco": 199.9,
+    "estoque": 1,
+    "generoId": 1
+  }
+}
+
+tests {
+  test("status 401", function () {
+    expect(res.status).to.equal(401);
+  });
+}

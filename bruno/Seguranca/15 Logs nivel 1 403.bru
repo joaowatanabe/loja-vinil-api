@@ -1,0 +1,21 @@
+meta {
+  name: 15. Logs nível insuficiente (403)
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/logs
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenUsuario}}
+}
+
+tests {
+  test("status 403", function () {
+    expect(res.status).to.equal(403);
+  });
+}

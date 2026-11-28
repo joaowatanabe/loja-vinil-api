@@ -1,0 +1,34 @@
+meta {
+  name: 16. Solicitar recuperação de senha
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/recuperacao/solicitar
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}"
+  }
+}
+
+script:pre-request {
+  const ultimo = Number(bru.getVar("ultimoEmail") || 0);
+  const espera = Math.max(0, 11000 - (Date.now() - ultimo));
+  if (espera > 0) await new Promise(r => setTimeout(r, espera));
+}
+
+script:post-response {
+  bru.setVar("ultimoEmail", Date.now());
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.mensagem).to.be.a("string");
+  });
+}

@@ -1,0 +1,24 @@
+meta {
+  name: 10. Bloqueio tentativa 1/3 (401)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "senha": "Errada@1"
+  }
+}
+
+tests {
+  test("status 401 restam 2", function () {
+    expect(res.status).to.equal(401);
+  });
+}
