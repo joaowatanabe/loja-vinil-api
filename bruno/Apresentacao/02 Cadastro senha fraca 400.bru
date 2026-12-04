@@ -1,0 +1,37 @@
+meta {
+  name: 02. Cadastro senha fraca (400)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/usuarios
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "nome": "Aluno Teste",
+    "email": "fraco@lojavinil.com",
+    "senha": "abc"
+  }
+}
+
+tests {
+  test("status 400 Zod senha forte", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.erros).to.be.an("array");
+  });
+}
+
+docs {
+  ## O que demonstra
+  Validação de composição de senha forte via **Zod** (`senhaForteSchema` em `lib/validacoes.ts`).
+  Exige no mínimo 8 caracteres, 1 minúscula, 1 maiúscula, 1 número e 1 símbolo.
+  Você pode editar o campo `senha` no body (ex.: `"12345678"` ou `"Senha123"`) para mostrar que o Zod lista exatamente as regras que faltaram.
+
+  ## Resultado esperado
+  - **Status:** `400 Bad Request`
+  - **Corpo:** `{ "erros": [...] }` detalhando cada regra descumprida.
+}

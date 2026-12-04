@@ -1,0 +1,34 @@
+meta {
+  name: 22. Listar logs de auditoria (Admin nível 3)
+  type: http
+  seq: 22
+}
+
+get {
+  url: {{baseUrl}}/logs
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("status 200 com registros de log", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.be.an("array");
+    expect(res.body.length).to.be.at.least(1);
+  });
+}
+
+docs {
+  ## O que demonstra
+  Consulta à tabela `logs` (`GET /logs`) usando o token de administrador (`{{token}}`, nível 3).
+  Mostra toda a trilha de auditoria gerada durante a apresentação em ordem decrescente: `CADASTRO`, `LOGIN_OK`, `CADASTRO_DISCO`, `EXCLUSAO_DISCO`, `LOGIN_FALHO`, `BLOQUEIO`, `LOGIN_BLOQUEADO`, `DESBLOQUEIO`, `RECUPERACAO_SOLICITADA`, `RECUPERACAO_FALHA`, `ALTERACAO_SENHA`.
+  Também aceita filtro por query string, ex.: `/logs?acao=BLOQUEIO`.
+
+  ## Resultado esperado
+  - **Status:** `200 OK`
+  - **Corpo:** Array com até 100 logs recentes e dados do `usuario` relacionado.
+}

@@ -1,0 +1,38 @@
+meta {
+  name: 21. Login com a senha antiga (401)
+  type: http
+  seq: 21
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "senha": "Vinil@2026"
+  }
+}
+
+tests {
+  test("senha antiga rejeitada após redefinição", function () {
+    if (bru.getVar("senhaRedefinida") === "true") {
+      expect(res.status).to.equal(401);
+    } else {
+      // No CLI sem código manual do e-mail, a senha original ainda está ativa
+      expect(res.status).to.equal(200);
+    }
+  });
+}
+
+docs {
+  ## O que demonstra
+  Prova que a senha anterior (`"Vinil@2026"`) foi invalidada após a redefinição no passo 19.
+
+  ## Resultado esperado (na apresentação)
+  - **Status:** `401 Unauthorized`
+  - **Corpo:** `{ "erro": "Login ou senha incorretos. Restam 2 tentativa(s)." }`.
+}

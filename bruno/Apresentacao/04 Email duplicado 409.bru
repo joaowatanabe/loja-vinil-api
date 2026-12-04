@@ -23,3 +23,13 @@ tests {
     expect(res.status).to.equal(409);
   });
 }
+
+docs {
+  ## O que demonstra
+  Bloqueio de cadastro com e-mail já existente (regra de negócio + índice `@unique` no Prisma).
+  Usa `{{demoEmail}}` criado no passo 03.
+
+  ## Resultado esperado
+  - **Status:** `409 Conflict`
+  - **Corpo:** `{ "erro": "Já existe um usuário cadastrado com este e-mail" }`.
+}

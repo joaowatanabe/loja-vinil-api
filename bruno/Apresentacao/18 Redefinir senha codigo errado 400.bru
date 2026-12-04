@@ -1,0 +1,35 @@
+meta {
+  name: 18. Redefinir senha com código errado (400)
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/recuperacao/redefinir
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "codigo": "000000",
+    "novaSenha": "NovaSenha@2026"
+  }
+}
+
+tests {
+  test("status 400 código inválido", function () {
+    expect(res.status).to.equal(400);
+  });
+}
+
+docs {
+  ## O que demonstra
+  Tentativa de redefinir a senha com um código inválido (`"000000"`).
+  A API rejeita a troca e registra o evento `RECUPERACAO_FALHA` nos logs de auditoria.
+
+  ## Resultado esperado
+  - **Status:** `400 Bad Request`
+  - **Corpo:** `{ "erro": "Código de recuperação inválido ou expirado" }`.
+}

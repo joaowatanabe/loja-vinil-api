@@ -31,3 +31,13 @@ tests {
     expect(res.body.mensagem).to.include("primeiro acesso");
   });
 }
+
+docs {
+  ## O que demonstra
+  Autenticação via `POST /login` comparando a senha com `bcrypt.compare`.
+  Como é o primeiro login do usuário criado no passo 03 (`ultimoLogin` ainda era `null`), retorna `"Este é o seu primeiro acesso."` e gera um **token JWT** válido por 1 hora, salvo automaticamente em `{{tokenUsuario}}` (nível 1).
+
+  ## Resultado esperado
+  - **Status:** `200 OK`
+  - **Corpo:** `mensagem` de primeiro acesso, `ultimoLogin: null` e `token` JWT.
+}

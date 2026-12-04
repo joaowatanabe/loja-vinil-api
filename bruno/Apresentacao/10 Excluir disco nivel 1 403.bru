@@ -1,0 +1,31 @@
+meta {
+  name: 10. Excluir disco com nível 1 (403)
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{baseUrl}}/discos/{{demoDiscoId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenUsuario}}
+}
+
+tests {
+  test("status 403 nível insuficiente", function () {
+    expect(res.status).to.equal(403);
+  });
+}
+
+docs {
+  ## O que demonstra
+  Controle de **níveis de acesso** com o middleware `verificaNivel(3)` na rota `DELETE /discos/:id`.
+  Mesmo com um token JWT válido (e mesmo tendo sido o autor do disco), um usuário de `nivel: 1` não tem permissão para excluir discos.
+
+  ## Resultado esperado
+  - **Status:** `403 Forbidden`
+  - **Corpo:** `{ "erro": "Acesso negado: esta operação exige nível 3 (seu nível é 1)" }`.
+}

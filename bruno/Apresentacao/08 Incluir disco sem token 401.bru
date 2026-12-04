@@ -26,3 +26,13 @@ tests {
     expect(res.status).to.equal(401);
   });
 }
+
+docs {
+  ## O que demonstra
+  Proteção de rota com o middleware `verificaToken` (`src/middlewares/autenticacao.ts`).
+  Sem o cabeçalho `Authorization: Bearer <token>`, a requisição é barrada antes de chegar à rota de cadastro de discos.
+
+  ## Resultado esperado
+  - **Status:** `401 Unauthorized`
+  - **Corpo:** `{ "erro": "Token não informado" }`.
+}

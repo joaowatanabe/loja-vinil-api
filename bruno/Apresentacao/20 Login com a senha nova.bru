@@ -1,0 +1,39 @@
+meta {
+  name: 20. Login com a senha nova (200)
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "senha": "NovaSenha@2026"
+  }
+}
+
+tests {
+  test("login com senha nova funciona após redefinição", function () {
+    if (bru.getVar("senhaRedefinida") === "true") {
+      expect(res.status).to.equal(200);
+      expect(res.body.token).to.be.a("string");
+    } else {
+      // No CLI sem código manual do e-mail, o passo 19 não alterou a senha
+      expect(res.status).to.equal(401);
+    }
+  });
+}
+
+docs {
+  ## O que demonstra
+  Confirma que a senha foi realmente alterada no passo 19: o login com `"NovaSenha@2026"` agora funciona e retorna um novo token JWT.
+  *(Em execução automatizada no CLI sem colar o código no passo 19, o teste reconhece que a senha ainda não foi trocada.)*
+
+  ## Resultado esperado (na apresentação)
+  - **Status:** `200 OK` com `token` JWT.
+}

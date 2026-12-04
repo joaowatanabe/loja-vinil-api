@@ -1,0 +1,46 @@
+meta {
+  name: 19. Redefinir senha (colar código do e-mail)
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/recuperacao/redefinir
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "codigo": "COLE_O_CODIGO_AQUI",
+    "novaSenha": "NovaSenha@2026"
+  }
+}
+
+script:post-response {
+  bru.setVar("senhaRedefinida", res.status === 200 ? "true" : "false");
+}
+
+tests {
+  test("status 200 senha alterada com código do e-mail", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  ## De onde vem o código?
+  Pegue o código de **6 dígitos** no e-mail enviado pelo passo **17. Solicitar recuperação de senha**:
+  - **Mailtrap:** abra sua caixa de entrada no navegador e copie o código exibido no e-mail.
+  - **Ethereal (`previewUrl`):** clique no link `previewUrl` retornado na resposta do passo 17 e copie o código de 6 dígitos.
+
+  Substitua `"COLE_O_CODIGO_AQUI"` pelo código recebido e clique em **Send**.
+  > **Nota:** Ao rodar a coleção inteira pelo terminal (`npx @usebruno/cli run`), este passo falha propositalmente (400) porque exige a leitura manual do código no e-mail.
+
+  ## O que demonstra
+  Validação do código + validade (`codigoExpiracao`), validação de senha forte com Zod, atualização do hash `bcrypt`, limpeza do código (uso único) e registro do log `ALTERACAO_SENHA`.
+
+  ## Resultado esperado
+  - **Status:** `200 OK`
+  - **Corpo:** `{ "mensagem": "Senha alterada com sucesso" }`.
+}

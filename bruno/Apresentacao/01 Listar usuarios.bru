@@ -1,0 +1,29 @@
+meta {
+  name: 01. Listar usuários
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/usuarios
+  body: none
+  auth: none
+}
+
+tests {
+  test("status 200 e sem campo senha", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.length).to.be.at.least(2);
+    expect(res.body[0].senha).to.equal(undefined);
+  });
+}
+
+docs {
+  ## O que demonstra
+  Lista todos os usuários cadastrados no banco (`admin@lojavinil.com` nível 3 e `operador@lojavinil.com` nível 1, além dos criados na apresentação).
+  Mostra que a API usa `usuarioSelectPublico` no Prisma para **nunca expor** `senha`, `codigoRecuperacao` ou `codigoExpiracao` na resposta JSON.
+
+  ## Resultado esperado
+  - **Status:** `200 OK`
+  - **Corpo:** Array de usuários sem o campo `senha`.
+}

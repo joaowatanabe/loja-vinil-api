@@ -21,3 +21,11 @@ tests {
     expect(res.status).to.equal(409);
   });
 }
+
+docs {
+  ## O que demonstra
+  Tenta cadastrar um gênero já existente (`House`) para validar unicidade.
+
+  ## Resultado esperado
+  - 409 Conflict.
+}

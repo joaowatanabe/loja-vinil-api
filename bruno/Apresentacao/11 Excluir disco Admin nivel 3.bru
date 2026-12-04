@@ -1,0 +1,31 @@
+meta {
+  name: 11. Excluir disco como Admin nível 3 (200)
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{baseUrl}}/discos/{{demoDiscoId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("status 200 excluído pelo admin", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  ## O que demonstra
+  A mesma exclusão de disco (`DELETE /discos/{{demoDiscoId}}`), agora enviando o token de administrador (`{{token}}`, nível 3).
+  O middleware `verificaNivel(3)` libera o acesso e o disco é excluído, gravando o log `EXCLUSAO_DISCO`.
+
+  ## Resultado esperado
+  - **Status:** `200 OK`
+  - **Corpo:** Dados do disco excluído.
+}
