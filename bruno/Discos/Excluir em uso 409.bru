@@ -19,3 +19,11 @@ tests {
     expect(res.status).to.equal(409);
   });
 }
+
+docs {
+  ## O que demonstra
+  Tenta excluir um disco que já possui vendas registradas (ID 1) com token Admin.
+
+  ## Resultado esperado
+  - 409 Conflict.
+}

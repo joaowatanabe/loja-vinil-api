@@ -1,0 +1,33 @@
+meta {
+  name: 14. Bloqueio tentativa 3/3 (403)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "senha": "Errada@3"
+  }
+}
+
+tests {
+  test("status 403 conta bloqueada", function () {
+    expect(res.status).to.equal(403);
+  });
+}
+
+docs {
+  ## O que demonstra
+  3ª tentativa consecutiva com senha incorreta: `tentativas` chega a `3`, o campo `bloqueado` passa a `true` no banco e é gravado o log `BLOQUEIO`.
+
+  ## Resultado esperado
+  - **Status:** `403 Forbidden`
+  - **Corpo:** `{ "erro": "Login ou senha incorretos. Usuário bloqueado após 3 tentativas inválidas." }`.
+}

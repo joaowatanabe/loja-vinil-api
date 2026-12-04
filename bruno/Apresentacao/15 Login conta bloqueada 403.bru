@@ -1,0 +1,34 @@
+meta {
+  name: 15. Login em conta bloqueada com senha certa (403)
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "senha": "Vinil@2026"
+  }
+}
+
+tests {
+  test("status 403 mesmo com senha correta", function () {
+    expect(res.status).to.equal(403);
+  });
+}
+
+docs {
+  ## O que demonstra
+  Prova que, depois de bloqueado, **nem a senha correta funciona**.
+  A rota verifica `if (usuario.bloqueado)` antes do `bcrypt.compare`, retorna `403` e registra `LOGIN_BLOQUEADO` nos logs.
+
+  ## Resultado esperado
+  - **Status:** `403 Forbidden`
+  - **Corpo:** `{ "erro": "Usuário bloqueado por excesso de tentativas inválidas. Solicite o desbloqueio ao administrador." }`.
+}

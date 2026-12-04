@@ -1,0 +1,44 @@
+meta {
+  name: 17. Solicitar recuperação de senha (e-mail)
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/recuperacao/solicitar
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}"
+  }
+}
+
+script:pre-request {
+  const ultimo = Number(bru.getVar("ultimoEmail") || 0);
+  const espera = Math.max(0, 11000 - (Date.now() - ultimo));
+  if (espera > 0) await new Promise(r => setTimeout(r, espera));
+}
+
+script:post-response {
+  bru.setVar("ultimoEmail", Date.now());
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  ## O que demonstra
+  Geração de código aleatório de 6 dígitos (`crypto.randomInt`) com validade de 15 minutos e envio por e-mail via **Nodemailer** (`lib/email.ts`).
+  - Se o **Mailtrap** estiver configurado no `.env`, o e-mail chega na caixa de entrada do Mailtrap.
+  - Se `SMTP_AUTO_ETHEREAL=true` estiver ativo (sem `SMTP_USER`/`SMTP_PASS`), a resposta traz um campo `previewUrl`: basta abrir esse link no navegador para ver o e-mail e copiar o código de 6 dígitos.
+
+  ## Resultado esperado
+  - **Status:** `200 OK`
+  - **Corpo:** Mensagem padrão (e `previewUrl` se estiver usando Ethereal).
+}

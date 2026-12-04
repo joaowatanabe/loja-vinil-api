@@ -1,0 +1,54 @@
+meta {
+  name: 09. Incluir disco com token nível 1 (201)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/discos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{tokenUsuario}}
+}
+
+body:json {
+  {
+    "titulo": "Disco Apresentação {{sufixo}}",
+    "artista": "Tim Maia",
+    "ano": 1973,
+    "preco": 189.9,
+    "estoque": 4,
+    "generoId": 1
+  }
+}
+
+script:pre-request {
+  bru.setVar("sufixo", Date.now().toString().slice(-6));
+}
+
+script:post-response {
+  if (res.body && res.body.id) {
+    bru.setVar("demoDiscoId", res.body.id);
+  }
+}
+
+tests {
+  test("status 201 e usuarioId preenchido do JWT", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.usuarioId).to.be.a("number");
+  });
+}
+
+docs {
+  ## O que demonstra
+  Inclusão de disco autenticado com o token do usuário comum (`{{tokenUsuario}}`, nível 1).
+  Mostra que nível 1 **pode** cadastrar discos e que o campo `usuarioId` é preenchido automaticamente a partir do JWT (`req.usuarioId`), nunca do body.
+  O ID do disco criado é salvo em `{{demoDiscoId}}` para os passos 10 e 11.
+
+  ## Resultado esperado
+  - **Status:** `201 Created`
+  - **Corpo:** Disco criado com `usuarioId` igual ao ID do usuário nível 1.
+}

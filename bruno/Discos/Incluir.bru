@@ -38,3 +38,11 @@ tests {
     expect(res.status).to.equal(201);
   });
 }
+
+docs {
+  ## O que demonstra
+  Cadastra um novo disco autenticado com `{{token}}` (body editável).
+
+  ## Resultado esperado
+  - 201 Created com `usuarioId` preenchido pelo JWT.
+}

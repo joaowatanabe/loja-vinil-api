@@ -1,0 +1,35 @@
+meta {
+  name: 06. Login último acesso
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "senha": "Vinil@2026"
+  }
+}
+
+tests {
+  test("status 200 com último acesso", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.mensagem).to.include("último acesso foi em");
+  });
+}
+
+docs {
+  ## O que demonstra
+  Registro de data e hora do último acesso (`ultimoLogin`).
+  Ao logar pela segunda vez, a API lê o `ultimoLogin` salvo no passo 05 e exibe a data/hora formatada no fuso `America/Sao_Paulo`, atualizando o campo no banco em seguida.
+
+  ## Resultado esperado
+  - **Status:** `200 OK`
+  - **Corpo:** `"Bem-vindo, ...! Seu último acesso foi em DD/MM/AAAA, HH:MM:SS."`.
+}

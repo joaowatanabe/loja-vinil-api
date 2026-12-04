@@ -200,7 +200,7 @@ npm test
 Instale a extensão **REST Client** (`humao.rest-client`), abra [`api.http`](api.http) e clique em **Send Request** em cada bloco (cobre sucessos, senha fraca, e-mail duplicado, token ausente/inválido, nível insuficiente, bloqueio após 3 erros, desbloqueio, recuperação de senha e logs).
 
 ### 3. Coleção do Bruno (`bruno/`)
-Abra a pasta `bruno/` no app Bruno e selecione o environment **Local** (`baseUrl = http://localhost:3000`). A pasta `Seguranca` realiza o login e preenche automaticamente as variáveis `{{token}}` (nível 3) e `{{tokenUsuario}}` (nível 1) usadas pelas rotas protegidas em `Discos`.
+Abra a pasta `bruno/` no app Bruno e selecione o environment **Local** (`baseUrl = http://localhost:3000`). A pasta `Apresentacao` segue a ordem exata da demonstração (01 a 23) e preenche automaticamente as variáveis `{{token}}` (nível 3) e `{{tokenUsuario}}` (nível 1) usadas pelas rotas protegidas em `Discos`.
 
 Para rodar toda a coleção via terminal:
 
@@ -208,13 +208,15 @@ Para rodar toda a coleção via terminal:
 cd bruno && npx @usebruno/cli run --env Local -r
 ```
 
+> **Observação:** Na execução automatizada pelo terminal, apenas o passo `19. Redefinir senha` falha propositalmente porque exige colar o código de 6 dígitos recebido no e-mail. Todos os demais passos passam 100%.
+
 ---
 
 ## Estrutura de Pastas
 
 ```text
 loja-vinil-api/
-├── bruno/                      # Coleção Bruno (Seguranca, Generos, Discos, Clientes, Vendas, Demo)
+├── bruno/                      # Coleção Bruno (Apresentacao, Generos, Discos, Clientes, Vendas, Demo)
 ├── docs/                       # Guias de estudo, roteiro, perguntas e evidências
 ├── lib/
 │   ├── email.ts                # Transporte Nodemailer configurável por .env (Mailtrap / Ethereal)

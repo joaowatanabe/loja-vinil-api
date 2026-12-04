@@ -1,0 +1,34 @@
+meta {
+  name: 12. Bloqueio tentativa 1/3 (401)
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "{{demoEmail}}",
+    "senha": "Errada@1"
+  }
+}
+
+tests {
+  test("status 401 restam 2", function () {
+    expect(res.status).to.equal(401);
+  });
+}
+
+docs {
+  ## O que demonstra
+  Início da demonstração de **bloqueio após 3 erros consecutivos**.
+  1ª tentativa com senha incorreta para `{{demoEmail}}`: incrementa `tentativas` para `1` e grava log `LOGIN_FALHO`.
+
+  ## Resultado esperado
+  - **Status:** `401 Unauthorized`
+  - **Corpo:** `{ "erro": "Login ou senha incorretos. Restam 2 tentativa(s)." }`.
+}

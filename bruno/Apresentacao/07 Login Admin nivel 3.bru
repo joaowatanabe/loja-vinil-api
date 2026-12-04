@@ -31,3 +31,13 @@ tests {
     expect(res.body.token).to.be.a("string");
   });
 }
+
+docs {
+  ## O que demonstra
+  Login do administrador criado pelo `seed.ts` (`admin@lojavinil.com` / `Admin@123`, `nivel: 3`).
+  Salva o JWT na variável `{{token}}` do ambiente **Local** para usar nas rotas exclusivas de administrador (excluir disco, desbloquear conta, listar logs e CRUDs).
+
+  ## Resultado esperado
+  - **Status:** `200 OK`
+  - **Corpo:** `nivel: 3` e `token` JWT.
+}
